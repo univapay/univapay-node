@@ -529,7 +529,6 @@ export enum ResponseErrorCode {
     CustomerLoginNotEnabled = "CUSTOMER_LOGIN_NOT_ENABLED",
     InvalidStoreId = "INVALID_STORE_ID",
     InvalidEmailAddress = "INVALID_EMAIL_ADDRESS",
-    ExpiredOTPToken = "EXPIRED_OTP_TOKEN",
 
     /* Invalid card error (lowercased errors) */
     CountryNotAllowed = "country_not_allowed",
