@@ -46,6 +46,7 @@ export enum ResponseErrorCode {
     OutdatedAppToken = "OUTDATED_APP_TOKEN",
     ChargeTooQuick = "CHARGE_TOO_QUICK",
     IncorrectPassword = "INCORRECT_PASSWORD",
+    ExpiredOtpToken = "EXPIRED_OTP_TOKEN",
 
     /* file upload */
     FileUploadError = "FILE_UPLOAD_ERROR",
