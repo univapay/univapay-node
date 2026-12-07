@@ -1,6 +1,6 @@
 {
   "name": "univapay-node",
-  "version": "4.0.181",
+  "version": "4.0.182",
   "description": "UnivaPay SDK library for Node.js",
   "license": "MIT",
   "repository": {
