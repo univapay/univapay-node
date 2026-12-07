@@ -140,10 +140,8 @@ export interface TransactionTokenCardData {
 }
 
 export type TransactionTokenExternalCardData = TransactionTokenCardData & {
-    external: {
-        gateway: string;
-        gateway_transaction_id: string;
-    };
+    gateway: string;
+    gatewayTransactionId: string;
 };
 
 export interface TransactionTokenQRScanData {
