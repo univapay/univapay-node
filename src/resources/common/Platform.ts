@@ -8,6 +8,7 @@ import {
     SubscriptionPlanConfiguration,
     CustomerManagementConfiguration,
     Period,
+    MfaType,
 } from "./Configuration.js";
 import { TransferScheduleItem } from "./TransferSchedule.js";
 import { AmountWithCurrency, InvoiceChargeFee, WithCreatedOn } from "./types.js";
@@ -58,6 +59,7 @@ export interface PlatformUserDefaults {
             period: Period;
             rollingWindow?: boolean;
         };
+        multiFactorAuthType?: MfaType;
     };
     customerManagementConfiguration: CustomerManagementConfiguration;
 }

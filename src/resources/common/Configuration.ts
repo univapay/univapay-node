@@ -16,6 +16,11 @@ export enum TransferMatchAmount {
     DISABLED = "disabled",
 }
 
+export enum MfaType {
+    EMAIL = "email",
+    DISABLED = "disabled",
+}
+
 export enum CustomerRole {
     TRANSACTION_TOKEN_READ = "transaction_token_read",
     TRANSACTION_TOKEN_UPDATE = "transaction_token_update",
@@ -255,6 +260,7 @@ export type SecurityConfiguration = RecursiveNull<{
         period?: Period;
         rollingWindow?: boolean;
     };
+    multiFactorAuthType?: MfaType;
 }>;
 
 export type UserTransactionsConfiguration = RecursiveNull<{

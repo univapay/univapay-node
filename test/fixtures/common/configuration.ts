@@ -13,6 +13,7 @@ import {
     Period,
     DirectDebitConfiguration,
     DirectDebitTransferDateType,
+    MfaType,
 } from "../../../src/resources/common/Configuration.js";
 import { CardBrand, ProcessingMode } from "../../../src/resources/common/enums.js";
 
@@ -150,6 +151,7 @@ export const generateFixture = (): ConfigurationItem => ({
             period: Period.ANNUALLY,
             rollingWindow: true,
         },
+        multiFactorAuthType: MfaType.EMAIL,
     },
     installmentsConfiguration: generateFixtureInstallmentConfiguration(),
     minimumChargeAmounts: [],
