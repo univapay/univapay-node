@@ -3,6 +3,7 @@
  */
 
 import { AuthParams, HTTPMethod, SendData } from "../api/RestAPI.js";
+import { OtpInputType } from "../api/auth.js";
 
 import { CRUDResource } from "./CRUDResource.js";
 import { DefinedRoute } from "./Resource.js";
@@ -13,6 +14,8 @@ export type CustomerManagementAuthenticateResponse = {
      * Parsed value of type ParsedAuthenticateToken
      */
     jwt: string;
+
+    otpAlphabet?: OtpInputType;
 };
 
 export type CustomerManagementAuthenticatePayload = {
