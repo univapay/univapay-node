@@ -3,7 +3,7 @@
  */
 
 import { AuthParams, HTTPMethod, SendData } from "../api/RestAPI.js";
-import { OtpInputType } from "../api/auth.js";
+import { OtpInputType } from "../utils/auth.js";
 
 import { CRUDResource } from "./CRUDResource.js";
 import { DefinedRoute } from "./Resource.js";
