@@ -21,18 +21,22 @@ export interface PlatformConfigurationItem extends PlatformItem, WithConfig<Plat
 
 export type ResponsePlatformConfiguration = Readonly<PlatformConfigurationItem>;
 
-export interface PublicPlatformConfiguration extends Pick<
-    PlatformConfig,
-    "defaultLanguage" | "supportedLanguages" | "country" | "timeZone" | "displayImages"
-> {
+export type PublicPlatformConfiguration = {
+    defaultLanguage: string;
+    supportedLanguages: string[];
+    country: string;
+    timeZone: string;
     logoUri?: string | null;
-}
+    displayImages: PlatformConfig["displayImages"];
+};
 
-export interface PublicPlatformItem extends Pick<PlatformItem, "domain" | "name"> {
+export type PublicPlatformItem = {
+    domain: string;
+    name: string;
     ownerId: string | null;
     merchantConsoleUrl: string;
     configuration: PublicPlatformConfiguration;
-}
+};
 
 export type ResponsePublicPlatformConfiguration = Readonly<PublicPlatformItem>;
 
