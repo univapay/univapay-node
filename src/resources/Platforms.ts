@@ -21,11 +21,32 @@ export interface PlatformConfigurationItem extends PlatformItem, WithConfig<Plat
 
 export type ResponsePlatformConfiguration = Readonly<PlatformConfigurationItem>;
 
+export interface PublicPlatformConfiguration extends Pick<
+    PlatformConfig,
+    "defaultLanguage" | "supportedLanguages" | "country" | "timeZone" | "displayImages"
+> {
+    logoUri?: string | null;
+}
+
+export interface PublicPlatformItem extends Pick<PlatformItem, "domain" | "name"> {
+    ownerId: string | null;
+    merchantConsoleUrl: string;
+    configuration: PublicPlatformConfiguration;
+}
+
+export type ResponsePublicPlatformConfiguration = Readonly<PublicPlatformItem>;
+
 export class Platforms extends CRUDResource {
     private _getConfiguration?: DefinedRoute;
     getConfiguration(data?: SendData<void>, auth?: AuthParams): Promise<ResponsePlatformConfiguration> {
         this._getConfiguration =
             this._getConfiguration ?? this.defineRoute(HTTPMethod.GET, "/platform", { requireAuth: false });
         return this._getConfiguration(data, auth);
+    }
+
+    private _getPublicConfiguration?: DefinedRoute;
+    getPublicConfiguration(data?: SendData<void>, auth?: AuthParams): Promise<ResponsePublicPlatformConfiguration> {
+        this._getPublicConfiguration = this._getPublicConfiguration ?? this.defineRoute(HTTPMethod.GET, "/platform");
+        return this._getPublicConfiguration(data, auth);
     }
 }
