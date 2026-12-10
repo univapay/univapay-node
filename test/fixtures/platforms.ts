@@ -1,7 +1,7 @@
 import { v4 as uuid } from "uuid";
 
 import { CardBrand, ProcessingMode } from "../../src/resources/common/enums.js";
-import { PlatformConfigurationItem } from "../../src/resources/Platforms.js";
+import { PlatformConfigurationItem, PublicPlatformItem } from "../../src/resources/Platforms.js";
 import { PaymentType } from "../../src/resources/TransactionTokens.js";
 
 import {
@@ -98,4 +98,21 @@ export const generateFixture = (): PlatformConfigurationItem => ({
             chargeInvoiceFee: 100,
         },
     ],
+});
+
+export const generatePublicFixture = (): PublicPlatformItem => ({
+    domain: "fake.com",
+    name: "Platform",
+    ownerId: null,
+    merchantConsoleUrl: "https://merchant.fake.com",
+    configuration: {
+        defaultLanguage: "JA_JP",
+        supportedLanguages: ["JA_JP"],
+        country: "JP",
+        timeZone: "Asia/Tokyo",
+        logoUri: null,
+        displayImages: {
+            placeholderUri: "http://fake.com/logo.jpg",
+        },
+    },
 });
