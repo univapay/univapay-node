@@ -17,6 +17,7 @@ import { CursorDirection } from "../../src/resources/CRUDResource.js";
 import { ResponseError } from "../../src/errors/RequestResponseError.js";
 import { TimeoutError } from "../../src/errors/TimeoutError.js";
 import { isBlob } from "../../src/utils/object.js";
+import { toPaginatedDisplayOrder } from "../../src/utils/pagination.js";
 import { testEndpoint } from "../utils/index.js";
 
 describe("API", function () {
@@ -506,15 +507,22 @@ describe("API", function () {
             });
         });
 
-        it("should reverse the items when page requested with an ascending cursor", async function () {
-            const api: RestAPI = new RestAPI({ endpoint: testEndpoint });
+        it("should reverse the items when 'transformResponse' option passed and page requested with an ascending cursor", async function () {
+            const api: RestAPI = new RestAPI({ endpoint: testEndpoint, transformResponse: toPaginatedDisplayOrder });
             const response = await api.send(HTTPMethod.GET, "/list", { cursorDirection: CursorDirection.ASC });
 
             expect(response).to.eql({ items: [{ id: "3" }, { id: "2" }, { id: "1" }], hasMore: true });
         });
 
-        it("should keep the order when page requested with a descending cursor", async function () {
+        it("should keep the order without a 'transformResponse' option", async function () {
             const api: RestAPI = new RestAPI({ endpoint: testEndpoint });
+            const response = await api.send(HTTPMethod.GET, "/list", { cursorDirection: CursorDirection.ASC });
+
+            expect(response).to.eql({ items: body.items, hasMore: true });
+        });
+
+        it("should keep the order when page requested with a descending cursor", async function () {
+            const api: RestAPI = new RestAPI({ endpoint: testEndpoint, transformResponse: toPaginatedDisplayOrder });
             const response = await api.send(HTTPMethod.GET, "/list", { cursorDirection: CursorDirection.DESC });
 
             expect(response).to.eql({ items: body.items, hasMore: true });
@@ -527,7 +535,7 @@ describe("API", function () {
                 headers: { "Content-Type": "application/json" },
             });
 
-            const api: RestAPI = new RestAPI({ endpoint: testEndpoint });
+            const api: RestAPI = new RestAPI({ endpoint: testEndpoint, transformResponse: toPaginatedDisplayOrder });
             const response = await api.send(HTTPMethod.GET, "/item");
 
             expect(response).to.eql({ id: "1", name: "Item 1" });
@@ -540,7 +548,7 @@ describe("API", function () {
                 headers: { "Content-Type": "application/json" },
             });
 
-            const api: RestAPI = new RestAPI({ endpoint: testEndpoint });
+            const api: RestAPI = new RestAPI({ endpoint: testEndpoint, transformResponse: toPaginatedDisplayOrder });
             const response = await api.send(HTTPMethod.GET, "/wrapped", { cursorDirection: CursorDirection.ASC });
 
             expect(response).to.eql({
