@@ -13,9 +13,11 @@ import {
 } from "../../src/common/constants.js";
 import { APIError, ResponseErrorCode } from "../../src/errors/APIError.js";
 import { fromError } from "../../src/errors/parser.js";
+import { CursorDirection } from "../../src/resources/CRUDResource.js";
 import { ResponseError } from "../../src/errors/RequestResponseError.js";
 import { TimeoutError } from "../../src/errors/TimeoutError.js";
 import { isBlob } from "../../src/utils/object.js";
+import { toPaginatedDisplayOrder } from "../../src/utils/pagination.js";
 import { testEndpoint } from "../utils/index.js";
 
 describe("API", function () {
@@ -492,6 +494,68 @@ describe("API", function () {
         const response = await api.send(HTTPMethod.GET, "/camel");
 
         expect(response).to.eql({ fooBar: true });
+    });
+
+    describe("list page order", function () {
+        const body = { items: [{ id: "1" }, { id: "2" }, { id: "3" }], has_more: true };
+
+        beforeEach(function () {
+            fetchMock.route(`begin:${testEndpoint}/list`, {
+                status: 200,
+                body,
+                headers: { "Content-Type": "application/json" },
+            });
+        });
+
+        it("should reverse the items when 'transformResponse' option passed and page requested with an ascending cursor", async function () {
+            const api: RestAPI = new RestAPI({ endpoint: testEndpoint, transformResponse: toPaginatedDisplayOrder });
+            const response = await api.send(HTTPMethod.GET, "/list", { cursorDirection: CursorDirection.ASC });
+
+            expect(response).to.eql({ items: [{ id: "3" }, { id: "2" }, { id: "1" }], hasMore: true });
+        });
+
+        it("should keep the order without a 'transformResponse' option", async function () {
+            const api: RestAPI = new RestAPI({ endpoint: testEndpoint });
+            const response = await api.send(HTTPMethod.GET, "/list", { cursorDirection: CursorDirection.ASC });
+
+            expect(response).to.eql({ items: body.items, hasMore: true });
+        });
+
+        it("should keep the order when page requested with a descending cursor", async function () {
+            const api: RestAPI = new RestAPI({ endpoint: testEndpoint, transformResponse: toPaginatedDisplayOrder });
+            const response = await api.send(HTTPMethod.GET, "/list", { cursorDirection: CursorDirection.DESC });
+
+            expect(response).to.eql({ items: body.items, hasMore: true });
+        });
+
+        it("should not change the response body of a non-list page", async function () {
+            fetchMock.getOnce(`${testEndpoint}/item`, {
+                status: 200,
+                body: { id: "1", name: "Item 1" },
+                headers: { "Content-Type": "application/json" },
+            });
+
+            const api: RestAPI = new RestAPI({ endpoint: testEndpoint, transformResponse: toPaginatedDisplayOrder });
+            const response = await api.send(HTTPMethod.GET, "/item");
+
+            expect(response).to.eql({ id: "1", name: "Item 1" });
+        });
+
+        it("should reverse the items when response body wrapped in data and page requested with an ascending cursor", async function () {
+            fetchMock.getOnce(`${testEndpoint}/wrapped?cursor_direction=asc`, {
+                status: 200,
+                body: { status: "success", data: body },
+                headers: { "Content-Type": "application/json" },
+            });
+
+            const api: RestAPI = new RestAPI({ endpoint: testEndpoint, transformResponse: toPaginatedDisplayOrder });
+            const response = await api.send(HTTPMethod.GET, "/wrapped", { cursorDirection: CursorDirection.ASC });
+
+            expect(response).to.eql({
+                status: "success",
+                data: { items: [{ id: "3" }, { id: "2" }, { id: "1" }], hasMore: true },
+            });
+        });
     });
 
     it("should ping the api", async function () {
