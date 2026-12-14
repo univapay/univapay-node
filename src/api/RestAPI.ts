@@ -81,6 +81,7 @@ export interface RestAPIOptions {
     endpoint?: string;
     jwt?: string;
     handleUpdateJWT?: (jwt: string) => void;
+    transformResponse?(body: unknown, requestData: unknown): unknown;
     secret?: string | null;
     origin?: string | null;
     authParams?: DefaultAuthParams;
@@ -242,6 +243,8 @@ export class RestAPI extends EventEmitter {
 
     protected handleUpdateJWT?: (jwt: string) => void;
 
+    protected transformResponse?: (body: unknown, requestData: unknown) => unknown;
+
     constructor(options: RestAPIOptions = {}) {
         super();
 
@@ -249,6 +252,7 @@ export class RestAPI extends EventEmitter {
         this.origin = options.origin || this.origin;
         this.jwtRaw = options.jwt || getEnv(ENV_KEY_APPLICATION_JWT) || undefined;
         this.handleUpdateJWT = options.handleUpdateJWT || undefined;
+        this.transformResponse = options.transformResponse;
         this.defaultAuthParams = options.authParams;
 
         this.appId = options.appId || getEnv(ENV_KEY_APP_ID);
@@ -346,7 +350,8 @@ export class RestAPI extends EventEmitter {
             debug(() => console.info(`Parsing body with content type ${contentType}`, response.headers));
             if (contentType) {
                 if (contentType.indexOf("application/json") !== -1) {
-                    return parseJSON<ResponseBody>(response, ignoreKeysFormatting);
+                    const body = await parseJSON<ResponseBody>(response, ignoreKeysFormatting);
+                    return this.transformResponse ? (this.transformResponse(body, data) as ResponseBody) : body;
                 } else if (contentType.indexOf("text/") === 0) {
                     return response.text();
                 } else if (contentType.indexOf("multipart/") === 0) {
