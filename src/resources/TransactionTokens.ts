@@ -361,6 +361,12 @@ export interface TransactionTokenCardDataItem extends TransactionTokenBase {
     card?: TransactionTokenCardDetails;
     billing?: TransactionTokenCardBilling;
 }
+export interface TransactionTokenExternalCardDataItem extends TransactionTokenCardDataItem {
+    external?: {
+        retrievalReferenceNum?: string;
+    };
+}
+
 export interface TransactionTokenQRScanDataItem extends TransactionTokenBase {
     brand: QRBrand;
     gateway?: QRGateway;
@@ -383,6 +389,7 @@ export interface TransactionTokenConvenienceDataItem extends TransactionTokenBas
 export interface TransactionTokenItem<
     TransactionTokenData =
         | TransactionTokenCardDataItem
+        | TransactionTokenExternalCardDataItem
         | TransactionTokenQRScanDataItem
         | TransactionTokenConvenienceDataItem
         | TransactionTokenOnlineDataItem
@@ -421,6 +428,7 @@ export interface TransactionTokenItem<
 export type TransactionTokenListItem<T extends Metadata = Metadata> = WithStoreMerchantName<
     TransactionTokenItem<
         | TransactionTokenCardDataItem
+        | TransactionTokenExternalCardDataItem
         | TransactionTokenQRScanDataItem
         | TransactionTokenConvenienceDataItem
         | TransactionTokenOnlineDataItem
@@ -432,6 +440,7 @@ export type TransactionTokenListItem<T extends Metadata = Metadata> = WithStoreM
 
 export type ResponseTransactionToken<T extends Metadata = Metadata> = TransactionTokenItem<
     | TransactionTokenCardDataItem
+    | TransactionTokenExternalCardDataItem
     | TransactionTokenQRScanDataItem
     | TransactionTokenConvenienceDataItem
     | TransactionTokenOnlineDataItem
