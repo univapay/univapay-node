@@ -187,6 +187,8 @@ export type ApiSendOptions = {
      * Boolean when debug logs should be shown for debugging purpose
      */
     debug?: boolean;
+
+    returnHttpCode?: boolean;
 };
 
 const getRequestBody = <Data>(
@@ -287,6 +289,7 @@ export class RestAPI extends EventEmitter {
             bodyTransferEncoding,
             queryImpersonate,
             requestInit,
+            returnHttpCode = false,
         } = options;
 
         const payload: boolean =
@@ -351,7 +354,11 @@ export class RestAPI extends EventEmitter {
             if (contentType) {
                 if (contentType.indexOf("application/json") !== -1) {
                     const body = await parseJSON<ResponseBody>(response, ignoreKeysFormatting);
-                    return this.transformResponse ? (this.transformResponse(body, data) as ResponseBody) : body;
+                    const formattedBody: ResponseBody = this.transformResponse
+                        ? (this.transformResponse(body, data) as ResponseBody)
+                        : body;
+
+                    return returnHttpCode ? { ...formattedBody, httpCode: response.status } : formattedBody;
                 } else if (contentType.indexOf("text/") === 0) {
                     return response.text();
                 } else if (contentType.indexOf("multipart/") === 0) {

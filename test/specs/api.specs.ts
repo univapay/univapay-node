@@ -496,6 +496,19 @@ describe("API", function () {
         expect(response).to.eql({ fooBar: true });
     });
 
+    it("should return the http code with the response body when 'returnHttpCode' option is true", async function () {
+        fetchMock.postOnce(`${testEndpoint}/ok`, {
+            status: 201,
+            body: okResponse,
+            headers: { "Content-Type": "application/json" },
+        });
+
+        const api: RestAPI = new RestAPI({ endpoint: testEndpoint });
+        const response = await api.send(HTTPMethod.POST, "/ok", {}, null, { returnHttpCode: true });
+
+        expect(response).to.eql({ ...okResponse, httpCode: 201 });
+    });
+
     describe("list page order", function () {
         const body = { items: [{ id: "1" }, { id: "2" }, { id: "3" }], has_more: true };
 
